@@ -298,26 +298,27 @@ function hasUnsavedChanges() {
   } catch(e) { return false; }
 }
 
-// Show backup reminder if last backup is older than 7 days and there's data
+// Show backup reminder if last backup is older than 3 days and there's data
+// Safari ITPはサイト未訪問7日でlocalStorageを削除するため、短めに設定
 function checkBackupReminder() {
   try {
     var bk = parseInt(localStorage.getItem('checklist_lastBackup') || '0');
     var mod = parseInt(localStorage.getItem('checklist_lastModified') || '0');
     var now = Date.now();
-    var SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+    var THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
     // No backup ever made and there is data
     if (bk === 0 && mod > 0) {
       setTimeout(function() {
-        if (confirm('まだ一度もバックアップが取られていません。\n「全データバックアップ」を実行しますか？\n\n（推奨：週1回、データ消失防止のため）')) {
+        if (confirm('まだ一度もバックアップが取られていません。\n「全データバックアップ」を実行しますか？\n\n（Safari等のブラウザは長期間未訪問だとデータを自動削除します。こまめなバックアップを推奨）')) {
           exportAllExcel();
         }
       }, 3000);
       return;
     }
     // Last backup too old
-    if (mod > bk && (now - bk) > SEVEN_DAYS) {
+    if (mod > bk && (now - bk) > THREE_DAYS) {
       setTimeout(function() {
-        if (confirm('前回のバックアップから7日以上経過しています。\n「全データバックアップ」を実行しますか？')) {
+        if (confirm('前回のバックアップから3日以上経過しています。\n「全データバックアップ」を実行しますか？\n\n（Safari ITPによるデータ消失を防ぐため、こまめなバックアップを推奨）')) {
           exportAllExcel();
         }
       }, 3000);
